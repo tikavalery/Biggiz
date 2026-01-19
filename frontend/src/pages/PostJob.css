@@ -1,0 +1,88 @@
+.post-job-page {
+  padding: 40px 20px;
+  min-height: calc(100vh - 200px);
+}
+
+.post-job-page h1 {
+  font-size: 36px;
+  color: #1e40af;
+  margin-bottom: 30px;
+}
+
+.post-job-form {
+  background: white;
+  border-radius: 8px;
+  padding: 40px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.form-section {
+  margin-bottom: 40px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.form-section:last-of-type {
+  border-bottom: none;
+}
+
+.form-section h2 {
+  font-size: 24px;
+  color: #1e40af;
+  margin-bottom: 25px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.array-input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.array-input-group input {
+  flex: 1;
+}
+
+.btn-small {
+  padding: 8px 15px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.form-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: flex-end;
+  margin-top: 30px;
+}
+
+.btn-large {
+  padding: 12px 30px;
+  font-size: 18px;
+}
+
+@media (max-width: 768px) {
+  .post-job-form {
+    padding: 20px;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .form-actions .btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,179 @@
+.job-detail-page {
+  padding: 40px 20px;
+  min-height: calc(100vh - 200px);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #1e40af;
+  font-weight: 500;
+  transition: opacity 0.3s ease;
+}
+
+.back-link:hover {
+  opacity: 0.8;
+}
+
+.job-detail {
+  background: white;
+  border-radius: 8px;
+  padding: 40px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.job-header {
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 20px;
+  margin-bottom: 30px;
+}
+
+.job-header h1 {
+  font-size: 36px;
+  color: #1e40af;
+  margin-bottom: 20px;
+}
+
+.job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+}
+
+.job-meta .company {
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.job-meta .location {
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+}
+
+.job-meta .category,
+.job-meta .employment-type {
+  display: inline-block;
+  background-color: #dbeafe;
+  color: #1e40af;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.job-meta .employment-type {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.job-content {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 30px;
+}
+
+.job-section {
+  margin-bottom: 30px;
+}
+
+.job-section h2 {
+  font-size: 24px;
+  color: #1e40af;
+  margin-bottom: 15px;
+}
+
+.description-content {
+  line-height: 1.8;
+  color: #374151;
+}
+
+.description-content p {
+  margin-bottom: 15px;
+}
+
+.job-section ul {
+  list-style-position: inside;
+  line-height: 1.8;
+  color: #374151;
+}
+
+.job-section li {
+  margin-bottom: 10px;
+}
+
+.job-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar-card {
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+}
+
+.sidebar-card h3 {
+  font-size: 18px;
+  color: #1e40af;
+  margin-bottom: 15px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.detail-item strong {
+  color: #374151;
+  margin-bottom: 5px;
+}
+
+.detail-item span {
+  color: #6b7280;
+}
+
+.contact-info p {
+  margin-bottom: 10px;
+  color: #374151;
+}
+
+.contact-info a {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+.btn-block {
+  width: 100%;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.error-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.error-state h2 {
+  margin-bottom: 20px;
+  color: #374151;
+}
+
+@media (max-width: 968px) {
+  .job-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .job-detail {
+    padding: 20px;
+  }
+  
+  .job-header h1 {
+    font-size: 28px;
+  }
+}
