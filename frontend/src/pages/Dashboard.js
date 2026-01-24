@@ -105,6 +105,9 @@ const Dashboard = () => {
                     <Link to={`/jobs/${job._id}`} className="btn btn-outline">
                       View
                     </Link>
+                    <Link to={`/jobs/${job._id}/edit`} className="btn btn-primary">
+                      Edit
+                    </Link>
                     <button
                       onClick={() => handleDelete(job._id)}
                       className="btn btn-danger"

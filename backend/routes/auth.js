@@ -1,8 +1,10 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const { body, validationResult } = require('express-validator');
 const passport = require('passport');
 const User = require('../models/User');
+const PasswordReset = require('../models/PasswordReset');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -133,6 +135,171 @@ router.get('/me', auth, async (req, res) => {
     res.status(500).json({ 
       message: process.env.NODE_ENV === 'development' ? error.message : 'Server error' 
     });
+  }
+});
+
+// @route   GET /api/auth/google
+// @desc    Initiate Google OAuth
+// @access  Public
+router.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+
+// @route   GET /api/auth/google/callback
+// @desc    Google OAuth callback
+// @access  Public
+router.get(
+  '/google/callback',
+  passport.authenticate('google', { session: false, failureRedirect: '/login?error=google_auth_failed' }),
+  async (req, res) => {
+    try {
+      const token = generateToken(req.user._id);
+      
+      // Redirect to frontend with token
+      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+      res.redirect(`${frontendUrl}/auth/google/callback?token=${token}&userId=${req.user._id}`);
+    } catch (error) {
+      console.error('Google callback error:', error);
+      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+      res.redirect(`${frontendUrl}/login?error=google_auth_failed`);
+    }
+  }
+);
+
+// @route   POST /api/auth/forgot-password
+// @desc    Request password reset
+// @access  Public
+router.post('/forgot-password', [
+  body('email').isEmail().withMessage('Please provide a valid email'),
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    const { email } = req.body;
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+    
+    // Always return success message for security (don't reveal if email exists)
+    if (!user) {
+      return res.json({ 
+        message: 'If an account with that email exists, a password reset link has been sent.' 
+      });
+    }
+
+    // Generate reset token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    
+    // Save reset token
+    const passwordReset = new PasswordReset({
+      userId: user._id,
+      token: resetToken,
+      expiresAt: new Date(Date.now() + 3600000) // 1 hour
+    });
+
+    await passwordReset.save();
+
+    // In production, send email with reset link
+    // For now, we'll return the token in development mode
+    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
+    
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Password reset link:', resetUrl);
+      // In production, send email here using nodemailer, sendgrid, etc.
+    }
+
+    // TODO: Send email with reset link
+    // Example: await sendPasswordResetEmail(user.email, resetUrl);
+
+    res.json({ 
+      message: 'If an account with that email exists, a password reset link has been sent.',
+      // Only include in development
+      ...(process.env.NODE_ENV === 'development' && { resetUrl })
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// @route   POST /api/auth/reset-password
+// @desc    Reset password with token
+// @access  Public
+router.post('/reset-password', [
+  body('token').notEmpty().withMessage('Reset token is required'),
+  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    const { token, password } = req.body;
+
+    // Find valid reset token
+    const passwordReset = await PasswordReset.findOne({
+      token,
+      used: false,
+      expiresAt: { $gt: new Date() }
+    });
+
+    if (!passwordReset) {
+      return res.status(400).json({ message: 'Invalid or expired reset token' });
+    }
+
+    // Find user
+    const user = await User.findById(passwordReset.userId);
+    if (!user) {
+      return res.status(400).json({ message: 'User not found' });
+    }
+
+    // Update password
+    user.password = password;
+    await user.save();
+
+    // Mark token as used
+    passwordReset.used = true;
+    await passwordReset.save();
+
+    // Delete all other reset tokens for this user
+    await PasswordReset.updateMany(
+      { userId: user._id, used: false },
+      { used: true }
+    );
+
+    res.json({ message: 'Password has been reset successfully' });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// @route   GET /api/auth/verify-reset-token
+// @desc    Verify if reset token is valid
+// @access  Public
+router.get('/verify-reset-token', async (req, res) => {
+  try {
+    const { token } = req.query;
+
+    if (!token) {
+      return res.status(400).json({ valid: false, message: 'Token is required' });
+    }
+
+    const passwordReset = await PasswordReset.findOne({
+      token,
+      used: false,
+      expiresAt: { $gt: new Date() }
+    });
+
+    if (!passwordReset) {
+      return res.json({ valid: false, message: 'Invalid or expired token' });
+    }
+
+    res.json({ valid: true });
+  } catch (error) {
+    console.error('Verify reset token error:', error);
+    res.status(500).json({ valid: false, message: 'Server error' });
   }
 });
 

@@ -138,7 +138,11 @@ const Register = () => {
 
           <button
             type="button"
-            onClick={() => window.location.href = `${API_URL}/auth/google`}
+            onClick={() => {
+              const googleAuthUrl = `${API_URL}/auth/google`;
+              console.log('Redirecting to:', googleAuthUrl);
+              window.location.href = googleAuthUrl;
+            }}
             className="btn btn-google btn-block"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" style={{ marginRight: '8px' }}>

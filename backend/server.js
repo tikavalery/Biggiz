@@ -1,7 +1,9 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 const session = require('express-session');
+const passport = require('passport');
 require('dotenv').config();
 
 const app = express();
@@ -24,6 +26,10 @@ app.use(session({
   saveUninitialized: false
 }));
 
+// Initialize Passport
+app.use(passport.initialize());
+app.use(passport.session());
+
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/jobs', require('./routes/jobs'));
@@ -43,6 +49,13 @@ mongoose.connect(MONGODB_URI, {
   process.exit(1);
 });
 
+
+if (process.env.NODE_ENV === "production"){
+  app.use(express.static(path.join(__dirname, "..", "frontend", "build")));
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname, "..", "frontend", "build", "index.html"));
+  });
+}
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

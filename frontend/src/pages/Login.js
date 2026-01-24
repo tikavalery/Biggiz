@@ -79,7 +79,26 @@ const Login = () => {
 
           <button
             type="button"
-            onClick={() => window.location.href = `${API_URL}/auth/google`}
+            onClick={async () => {
+              try {
+                const googleAuthUrl = `${API_URL}/auth/google`;
+                console.log('Redirecting to:', googleAuthUrl);
+                
+                // Verify backend is reachable
+                try {
+                  await fetch(`${API_URL.replace('/api', '')}/health`).catch(() => {
+                    // Health check endpoint might not exist, that's OK
+                  });
+                } catch (e) {
+                  console.warn('Backend health check failed, proceeding anyway');
+                }
+                
+                window.location.href = googleAuthUrl;
+              } catch (error) {
+                console.error('Error initiating Google auth:', error);
+                setError('Unable to connect to server. Please make sure the backend is running.');
+              }
+            }}
             className="btn btn-google btn-block"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" style={{ marginRight: '8px' }}>
@@ -91,6 +110,9 @@ const Login = () => {
             Sign in with Google
           </button>
 
+          <p className="auth-footer">
+            <Link to="/forgot-password">Forgot password?</Link>
+          </p>
           <p className="auth-footer">
             Don't have an account? <Link to="/register">Sign up</Link>
           </p>
